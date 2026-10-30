@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
+    <title>Home</title>
+
+</head>
+<body>
+    <header class="header"></header>
+    <section class="sidebar">
+         <h3>Smart Stok</h3>
+            <nav class="menu">
+                 <a href="/batteri" class="menu-item menu-item-is-active"> Batteri</a>
+                 <a href="/sensorer" class="menu-item"> Sensorer</a>
+                 <a href="/enheder" class="menu-item"> Enheder</a>
+                 <a href="/sos-historik" class="menu-item"> SOS-historik</a>
+                <a href="/fejllog" class="menu-item"> Fejllog</a>
+                <a href="/vedligeholdelse" class="menu-item"> Vedligeholdelse</a>   
+            </nav>
+            <a href="/logud" class="menu-item logud"> Log ud</a>
+    </section>
+    <main class="main">
+        <div class="card"></div>
+        <div class="card"></div>
+        <div class="card"></div>
+        <div class="card"></div>
+        <div class="card card-wide"></div>
+        <div class="card card-wide"></div>
+        <div class="card card-full"></div>
+    </main>
+
+</body>
+
+
+</html>
