@@ -1,0 +1,21 @@
+.enheder {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 18px;
+}
+
+.enheder .card {
+    grid-column: span 2;
+    min-height: 110px;
+}
+
+.enheder .card-wide {
+    grid-column: span 3;
+    min-height: 220px;
+}
+
+.enheder .card-full {
+    grid-column: 1 / -1;
+    min-height: 160px;
+}

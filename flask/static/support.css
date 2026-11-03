@@ -1,0 +1,55 @@
+.support {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    color: white; 
+}
+
+.support-form {
+    grid-column: span 2;
+    min-height: 150px;
+    padding: 20px;
+}
+
+.support-kontakt {
+    grid-column: span 1;
+    min-height: 525px;
+    align-self: start;
+    padding: 20px;
+}
+
+.support label {
+    display: block;
+}
+
+.support input, .support textarea {
+    width: 100%;
+    background-color: #2A2A2A;
+    color: white;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #444;
+    border-radius: 8px;
+}
+
+.support button {
+    background-color:#2A2A2A;
+    color: white;
+    border: 1px solid #444;
+    border-radius: 8px;
+    padding: 10px 15px;
+}
+
+.support .form-group {
+    margin-bottom: 16px;
+}
+
+.support textarea {
+    min-height: 100px;
+}
+
+.support button:hover {
+    background-color: #444;
+    color: white;
+}

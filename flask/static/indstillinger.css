@@ -1,0 +1,82 @@
+/* Griddet: to kolonner */
+.indstillinger {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    color: white;
+}
+
+.indstillinger .card {
+    padding: 20px;
+}
+
+/* Rettelse 2: mindre overskrifter */
+.indstillinger h2 {
+    font-size: 16px;
+    margin-top: 0;
+}
+
+/* Række: navn til venstre, værdi til højre */
+.række {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    padding: 10px 0;
+    border-bottom: 1px solid #2A2A2A;
+    color: #B0B0B0;
+}
+
+/* Felterne i rækkerne skal ligne almindelig tekst */
+.række input,
+.række select {
+    border: none;
+    background: #1E1E1E;
+    color: white;
+    font-size: 16px;
+    font-family: inherit;   /* Rettelse 5 */
+}
+
+/* Rettelse 3: kun talfeltet får en fast bredde */
+.række input {
+    width: 60px;
+    text-align: right;
+}
+
+/* Grøn tekst til "Til" og "Foldet ind" */
+.række .til-fra,
+.grøn {
+    color: #4CAF50;
+}
+
+/* Rettelse 4: grå "Navn" og "E-mail" */
+.felt-navn {
+    color: #B0B0B0;
+}
+
+/* Fælles stil for Pårørende-felterne og knapperne */
+.felt,
+.indstillinger button {
+    background: #2A2A2A;
+    border: 1px solid #444;
+    border-radius: 8px;
+    color: white;
+    padding: 10px;
+    margin-top: 10px;
+    font-family: inherit;   /* Rettelse 5 */
+}
+
+/* Pårørende-felterne fylder hele bredden */
+.felt {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Bjælken nederst: knapperne til højre */
+.knapper {
+    grid-column: 1 / -1;    /* Rettelse 1 */
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}

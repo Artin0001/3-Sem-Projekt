@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log ind</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <h1>Smart Stok</h1>
+        <h2>Log ind</h2>
+
+        {% if error %}
+            <p style="color: red; margin-bottom: 10px;">
+                {{ error }}
+            </p>
+        {% endif %}
+
+        <form method="POST" action="/">
+
+            <input
+                type="text"
+                name="username"
+                placeholder="Brugernavn"
+                required
+            >
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Adgangskode"
+                required
+            >
+
+            <button type="submit">
+                Log ind
+            </button>
+
+        </form>
+
+    </div>
+
+</body>
+</html>

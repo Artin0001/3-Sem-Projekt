@@ -1,0 +1,21 @@
+.sensorer {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 18px;
+}
+
+.sensorer .card {
+    grid-column: span 2;
+    min-height: 110px;
+}
+
+.sensorer .card-wide {
+    grid-column: span 3;
+    min-height: 220px;
+}
+
+.sensorer .card-full {
+    grid-column: 1 / -1;
+    min-height: 160px;
+}

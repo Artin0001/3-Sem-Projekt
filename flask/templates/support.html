@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='support.css') }}">
+{% endblock %}
+
+{% block header %}Support{% endblock %}
+
+{% block content %}
+    
+    <div class="support">
+        <div class="card support-form">
+            <h2>Skriv til support</h2>
+            <form method="POST" action="/support">
+                <div class="form-group">
+                    <label for="email">E-mail:</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="emne">Emne:</label>
+                    <input type="text" id="emne" name="emne" required>
+                </div>
+                <div class="form-group">
+                    <label for="besked">Besked:</label>
+                    <textarea id="besked" name="besked" required></textarea>
+                </div>
+                {% if error %}
+                    <p style="color: red; margin-bottom: 10px;">
+                        {{ error }}
+                    </p>
+                {% endif %}
+                <button type="submit">Send besked</button>
+                {% if success %}
+                    <p style="color: white; margin-bottom: 10px;">
+                        {{ success }}
+                    </p>
+                {% endif %}
+            </form>
+        </div>
+        <div class="card support-kontakt">
+            <h2>Kontakt os</h2>
+            <p>Hvis du har spørgsmål eller behov for hjælp, kan du kontakte os via e-mail eller telefon.</p>
+            <p><strong>E-mail:</strong> arhu0001@stud.ek.dk</p>
+            <p><strong>Telefon:</strong> +45 111111</p>
+        </div>
+    </div>
+{% endblock %}

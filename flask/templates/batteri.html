@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='batteri.css') }}">
+{% endblock %}
+
+{% block header %}Batteri{% endblock %}
+
+{% block content %}
+    
+    <div class="batteri">
+        <div class="card"></div>
+        <div class="card"></div>
+        <div class="card"></div>
+        <div class="card card-wide"></div>
+        <div class="card card-wide"></div>
+        <div class="card card-full"></div>
+    </div>
+{% endblock %}

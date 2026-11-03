@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='sos_historik.css') }}">
+{% endblock %}
+
+{% block header %}SOS Historik{% endblock %}
+
+{% block content %}
+    
+    <div class="sos_historik">
+        <div class="card"></div>
+        <div class="card"></div>
+        <div class="card"></div>
+        <div class="card card-wide"></div>
+        <div class="card card-wide"></div>
+        <div class="card card-full"></div>
+    </div>
+{% endblock %}

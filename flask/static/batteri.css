@@ -1,0 +1,21 @@
+.batteri {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 18px;
+}
+
+.batteri .card {
+    grid-column: span 2;
+    min-height: 110px;
+}
+
+.batteri .card-wide {
+    grid-column: span 3;
+    min-height: 220px;
+}
+
+.batteri .card-full {
+    grid-column: 1 / -1;
+    min-height: 160px;
+}
