@@ -1,4 +1,4 @@
-from flask import Flask, render_template, g, request, redirect, session, url_for
+from flask import Flask, render_template, request, redirect, session, url_for
 from functools import wraps
 import re
 import os
@@ -16,6 +16,21 @@ PASSWORD = "password"
 # Mailoplysninger hentes fra terminalen, så adgangskoden ikke står i koden.
 MAIL_ADRESSE = os.environ.get("MAIL_ADRESSE")
 MAIL_KODE = os.environ.get("MAIL_KODE")
+
+# Databaseoplysninger hentes fra terminalen
+DB_HOST = os.environ.get("DB_HOST", "localhost")
+DB_NAVN = os.environ.get("DB_NAVN", "smartstok")
+DB_BRUGER = os.environ.get("DB_BRUGER", "postgres")
+DB_KODE = os.environ.get("DB_KODE")
+
+# Henter data fra databasen
+def hent_data(sql):
+    forbindelse = psycopg2.connect(host=DB_HOST, dbname=DB_NAVN, user=DB_BRUGER, password=DB_KODE)
+    cursor = forbindelse.cursor(cursor_factory=RealDictCursor)
+    cursor.execute(sql)
+    data = cursor.fetchall()
+    forbindelse.close()
+    return data
 
 #Sender en mail via Gmail
 def send_mail(til, emne, tekst):
@@ -52,32 +67,42 @@ def login():
 @app.route("/base")
 @login_required
 def base():
-    return render_template("base.html")
+    batteri = hent_data("SELECT * FROM battery_status ORDER BY tidspunkt DESC LIMIT 1")
+    sensorer = hent_data("SELECT * FROM sensor_data ORDER BY tidspunkt DESC LIMIT 10")
+    enheder = hent_data("SELECT DISTINCT ON (enhed) * FROM device_status ORDER BY enhed, tidspunkt DESC")
+    sos = hent_data("SELECT * FROM sos_events ORDER BY tidspunkt DESC LIMIT 5")
+    fejl = hent_data("SELECT * FROM error_logs WHERE loest = FALSE")
+    return render_template("base.html", batteri=batteri, sensorer=sensorer, enheder=enheder, sos=sos, fejl=fejl)
 
 @app.route("/batteri")
 @login_required
 def batteri():
-    return render_template("batteri.html")
+    data = hent_data("SELECT * FROM battery_status ORDER BY tidspunkt DESC")
+    return render_template("batteri.html", data=data)
 
 @app.route("/sensorer")
 @login_required
 def sensorer():
-    return render_template("sensorer.html")
+    data = hent_data("SELECT * FROM sensor_data ORDER BY tidspunkt DESC")
+    return render_template("sensorer.html", data=data)
 
 @app.route("/enheder")
 @login_required
 def enheder():
-    return render_template("enheder.html")
+    data = hent_data("SELECT * FROM device_status")
+    return render_template("enheder.html", data=data)
 
 @app.route("/sos-historik")
 @login_required
 def SOS_historik():
-    return render_template("sos_historik.html")
+    data = hent_data("SELECT * FROM sos_events ORDER BY tidspunkt DESC")
+    return render_template("sos_historik.html", data=data)
 
 @app.route("/fejllog")
 @login_required
 def fejllog():
-    return render_template("fejllog.html")
+    data = hent_data("SELECT * FROM error_logs ORDER BY tidspunkt DESC")
+    return render_template("fejllog.html", data=data)
 
 @app.route("/vedligeholdelse")
 @login_required
