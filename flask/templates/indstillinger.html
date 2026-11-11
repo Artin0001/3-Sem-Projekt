@@ -7,40 +7,57 @@
 {% block header %}Indstillinger{% endblock %}
 
 {% block content %}
-    <form method="POST" class="indstillinger">
+<form method="POST" class="indstillinger">
 
-        <div class="card">
-            <h2>Advarsler</h2>
-            <label class="række">Advarselsafstand <span><input type="number" name="afstand" min="30" max="200" step="10" value="100"> cm</span></label>
-            <label class="række">Vibration <select name="vibration" class="til-fra"><option>Til</option><option>Fra</option></select></label>
-            <label class="række">Buzzer <select name="buzzer" class="til-fra"><option>Til</option><option>Fra</option></select></label>
-            <label class="række">Vibrationsstyrke <select name="styrke"><option>Lav</option><option selected>Mellem</option><option>Høj</option></select></label>
-        </div>
+    {% if error %}<p class="besked">{{ error }}</p>{% endif %}
+    {% if success %}<p class="besked">{{ success }}</p>{% endif %}
 
-        <div class="card">
-            <h2>Pårørende (SOS)</h2>
-            <label class="felt-navn">Navn <input type="text" name="navn" value="Mor" class="felt"></label>
-            <label class="felt-navn">E-mail <input type="email" name="email" value="mor@eksempel.dk" class="felt"></label>
-        </div>
+    <div class="card">
+        <h2>Advarsler</h2>
+        <label class="række">Advarselsafstand
+            <span><input type="number" name="afstand" min="30" max="200" step="10" value="{{ gemt.afstand }}"> cm</span>
+        </label>
+        <label class="række">Vibration
+            <select name="vibration" class="til-fra"><option>Til</option><option {{ "selected" if gemt.vibration == "Fra" }}>Fra</option></select>
+        </label>
+        <label class="række">Buzzer
+            <select name="buzzer" class="til-fra"><option>Til</option><option {{ "selected" if gemt.buzzer == "Fra" }}>Fra</option></select>
+        </label>
+        <label class="række">Vibrationsstyrke
+            <select name="styrke">
+                <option {{ "selected" if gemt.styrke == "Lav" }}>Lav</option>
+                <option {{ "selected" if gemt.styrke == "Mellem" }}>Mellem</option>
+                <option {{ "selected" if gemt.styrke == "Høj" }}>Høj</option>
+            </select>
+        </label>
+    </div>
 
-        <div class="card">
-            <h2>Støttefod</h2>
-            <p class="række">Status <span class="grøn">Foldet ind</span></p>
-            <label class="række">Fold ind ved gang <select name="fold" class="til-fra"><option>Til</option><option>Fra</option></select></label>
-            <button type="button" class="lille-knap">Test støttefod</button>
-        </div>
+    <div class="card">
+        <h2>Pårørende (SOS)</h2>
+        <label class="felt-navn">Navn <input type="text" name="navn" value="{{ gemt.navn }}" class="felt"></label>
+        <label class="felt-navn">E-mail <input type="email" name="email" value="{{ gemt.email }}" class="felt"></label>
+    </div>
 
-        <div class="card">
-            <h2>Konto</h2>
-            <p class="række">Bruger <span>admin</span></p>
-            <p class="række">Sprog <span>Dansk</span></p>
-            <button type="button" class="lille-knap">Skift adgangskode</button>
-        </div>
+    <div class="card">
+        <h2>Støttefod</h2>
+        <p class="række">Status <span class="grøn">Foldet ind</span></p>
+        <label class="række">Fold ind ved gang
+            <select name="fold" class="til-fra"><option>Til</option><option {{ "selected" if gemt.fold == "Fra" }}>Fra</option></select>
+        </label>
+        <button type="button" class="lille-knap">Test støttefod</button>
+    </div>
 
-        <div class="card knapper">
-            <button type="reset">Nulstil</button>
-            <button type="submit">Gem ændringer</button>
-        </div>
+    <div class="card">
+        <h2>Konto</h2>
+        <p class="række">Bruger <span>admin</span></p>
+        <p class="række">Sprog <span>Dansk</span></p>
+        <button type="button" class="lille-knap">Skift adgangskode</button>
+    </div>
 
-    </form>
+    <div class="card knapper">
+        <button type="reset">Nulstil</button>
+        <button type="submit">Gem ændringer</button>
+    </div>
+
+</form>
 {% endblock %}
