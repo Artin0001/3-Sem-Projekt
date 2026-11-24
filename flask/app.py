@@ -1,5 +1,7 @@
 from flask import Flask, render_template, request, redirect, session, url_for
+from werkzeug.security import check_password_hash
 from functools import wraps
+from dotenv import load_dotenv
 import re
 import os
 import smtplib
@@ -7,11 +9,17 @@ from email.message import EmailMessage
 import psycopg2
 from psycopg2.extras import RealDictCursor
 
-app = Flask(__name__)
-app.secret_key = "stok"
+load_dotenv()
 
-USERNAME = "admin"
-PASSWORD = "password"
+app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY")
+
+ADMIN_BRUGER = os.environ.get("ADMIN_BRUGER")
+ADMIN_HASH = os.environ.get("ADMIN_HASH")
+email_monster = r"[^@]+@[^@]+\.[^@]+"
+
+def er_gyldig_email(email):
+    return bool(re.match(email_monster, email))
 
 # Mailoplysninger hentes fra terminalen, så adgangskoden ikke står i koden.
 MAIL_ADRESSE = os.environ.get("MAIL_ADRESSE")
@@ -32,7 +40,23 @@ def hent_data(sql):
     forbindelse.close()
     return data
 
-#Sender en mail via Gmail
+# Gemmer data i databasen
+def gem_data(sql, vaerdier):
+    forbindelse = psycopg2.connect(host=DB_HOST, dbname=DB_NAVN, user=DB_BRUGER, password=DB_KODE)
+    cursor = forbindelse.cursor()
+    cursor.execute(sql, vaerdier)
+    forbindelse.commit()
+    forbindelse.close()
+
+# Henter indstillinger. Bruger standardværdier, hvis intet er gemt endnu.
+def hent_indstillinger():
+    gemt = {"afstand": "100", "vibration": "Til", "buzzer": "Til", "styrke": "Mellem",
+            "fold": "Til", "navn": "Mor", "email": "mor@eksempel.dk"}
+    for raekke in hent_data("SELECT * FROM config_settings"):
+        gemt[raekke["navn"]] = raekke["vaerdi"]
+    return gemt
+
+#  Sender en mail via Gmail
 def send_mail(til, emne, tekst):
     mail = EmailMessage()
     mail["From"] = MAIL_ADRESSE
@@ -57,7 +81,7 @@ def login():
     if request.method == "POST":
         username = request.form.get("username")
         password = request.form.get("password")
-        if username == USERNAME and password == PASSWORD:
+        if username == ADMIN_BRUGER and check_password_hash(ADMIN_HASH, password):
             session["logged_in"] = True
             return redirect(url_for("base"))
         else:
@@ -94,7 +118,7 @@ def enheder():
 
 @app.route("/sos-historik")
 @login_required
-def SOS_historik():
+def sos_historik():
     data = hent_data("SELECT * FROM sos_events ORDER BY tidspunkt DESC")
     return render_template("sos_historik.html", data=data)
 
@@ -109,10 +133,34 @@ def fejllog():
 def vedligeholdelse():
     return render_template("vedligeholdelse.html")
 
-@app.route("/indstillinger")
+@app.route("/indstillinger", methods=["GET", "POST"])
 @login_required
 def indstillinger():
-    return render_template("indstillinger.html")
+    if request.method == "POST":
+        indstillinger = {
+            "afstand": request.form.get("afstand"),
+            "vibration": request.form.get("vibration"),
+            "buzzer": request.form.get("buzzer"),
+            "styrke": request.form.get("styrke"),
+            "fold": request.form.get("fold"),
+            "navn": request.form.get("navn"),
+            "email": request.form.get("email"),
+        }
+
+        if not er_gyldig_email(indstillinger["email"]):
+            return render_template("indstillinger.html", gemt=hent_indstillinger(), error="Skriv en gyldig e-mail")
+
+        # Gemmer hver indstilling som en række i config_settings
+        for navn, vaerdi in indstillinger.items():
+            gem_data(
+                "INSERT INTO config_settings (navn, vaerdi) VALUES (%s, %s) "
+                "ON CONFLICT (navn) DO UPDATE SET vaerdi = EXCLUDED.vaerdi",
+                (navn, vaerdi)
+            )
+
+        return render_template("indstillinger.html", gemt=hent_indstillinger(), success="Indstillingerne er gemt")
+
+    return render_template("indstillinger.html", gemt=hent_indstillinger())
 
 @app.route("/support", methods=["GET", "POST"])
 @login_required
@@ -121,9 +169,8 @@ def support():
         email = request.form.get("email")
         emne = request.form.get("emne")
         besked = request.form.get("besked")
-        email_monster = r"[^@]+@[^@]+\.[^@]+"
 
-        if not re.match(email_monster, email):
+        if not er_gyldig_email(email):
             return render_template("support.html", error="Skriv en gyldig e-mail")
         if not besked:
             return render_template("support.html", error="Skriv en besked")
@@ -152,5 +199,3 @@ def logud():
 
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", ssl_context="adhoc")    
-
-    
