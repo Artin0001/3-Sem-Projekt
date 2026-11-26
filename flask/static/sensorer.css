@@ -1,21 +1,10 @@
-.sensorer {
-    grid-column: 1 / -1;
+/* Tre lige brede kolonner i listen over målinger */
+.maaling {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 18px;
+    grid-template-columns: 1fr 1fr 1fr;
 }
 
-.sensorer .card {
-    grid-column: span 2;
-    min-height: 110px;
-}
-
-.sensorer .card-wide {
-    grid-column: span 3;
-    min-height: 220px;
-}
-
-.sensorer .card-full {
-    grid-column: 1 / -1;
-    min-height: 160px;
+/* Højrestiller afstanden */
+.hoejre {
+    text-align: right;
 }

@@ -1,21 +1,32 @@
-.batteri {
-    grid-column: 1 / -1;
+/* Grå bjælke med en farvet del, der viser procenten */
+.bjaelke {
+    height: 8px;
+    margin-top: 8px;
+    border-radius: 4px;
+    background-color: #2A2A2A;
+    overflow: hidden;
+}
+
+.fyld {
+    height: 100%;
+}
+
+/* Bjælkens farve følger statussen */
+.fyld-grøn { background-color: #4CAF50; }
+.fyld-gul  { background-color: #E0A33A; }
+.fyld-rød  { background-color: #E57373; }
+
+/* Grafen er lidt højere end på dashboardet */
+.graf {
+    height: 150px;
+}
+
+/* Tre lige brede kolonner i listen over målinger */
+.maaling {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 18px;
+    grid-template-columns: 1fr 1fr 1fr;
 }
 
-.batteri .card {
-    grid-column: span 2;
-    min-height: 110px;
-}
-
-.batteri .card-wide {
-    grid-column: span 3;
-    min-height: 220px;
-}
-
-.batteri .card-full {
-    grid-column: 1 / -1;
-    min-height: 160px;
+.hoejre {
+    text-align: right;
 }

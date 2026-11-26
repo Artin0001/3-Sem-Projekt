@@ -1,47 +1,37 @@
 {% extends "base.html" %}
 
 {% block styles %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='support.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='support.css') }}">
 {% endblock %}
 
 {% block header %}Support{% endblock %}
 
 {% block content %}
-    
-    <div class="support">
-        <div class="card support-form">
-            <h2>Skriv til support</h2>
-            <form method="POST" action="/support">
-                <div class="form-group">
-                    <label for="email">E-mail:</label>
-                    <input type="email" id="email" name="email" required>
-                </div>
-                <div class="form-group">
-                    <label for="emne">Emne:</label>
-                    <input type="text" id="emne" name="emne" required>
-                </div>
-                <div class="form-group">
-                    <label for="besked">Besked:</label>
-                    <textarea id="besked" name="besked" required></textarea>
-                </div>
-                {% if error %}
-                    <p style="color: red; margin-bottom: 10px;">
-                        {{ error }}
-                    </p>
-                {% endif %}
-                <button type="submit">Send besked</button>
-                {% if success %}
-                    <p style="color: white; margin-bottom: 10px;">
-                        {{ success }}
-                    </p>
-                {% endif %}
-            </form>
-        </div>
-        <div class="card support-kontakt">
-            <h2>Kontakt os</h2>
-            <p>Hvis du har spørgsmål eller behov for hjælp, kan du kontakte os via e-mail eller telefon.</p>
-            <p><strong>E-mail:</strong> arhu0001@stud.ek.dk</p>
-            <p><strong>Telefon:</strong> +45 111111</p>
-        </div>
-    </div>
+
+<!-- Formular til support -->
+<div class="card card-wide">
+    <p class="titel">Skriv til support</p>
+    <form method="POST" action="/support">
+        <label class="felt-navn">E-mail <input class="felt" type="email" name="email" placeholder="navn@eksempel.dk" required></label>
+        <label class="felt-navn">Emne <input class="felt" type="text" name="emne" placeholder="Stokken vibrerer ikke" required></label>
+        <label class="felt-navn">Besked <textarea class="felt" name="besked" required></textarea></label>
+
+        {% if error %}<p class="lille rød">{{ error }}</p>{% endif %}
+        {% if success %}<p class="lille grøn">{{ success }}</p>{% endif %}
+
+        <button class="knap">Send besked</button>
+    </form>
+</div>
+
+<!-- Kontaktoplysninger -->
+<div class="card card-wide kontakt">
+    <p class="titel">Kontakt os</p>
+    <p class="lille">Har du spørgsmål eller brug for hjælp, kan du kontakte os via e-mail eller telefon.</p>
+    <p class="række">E-mail <span>arhu0001@stud.ek.dk</span></p>
+    <p class="række">Telefon <span>+45 111111</span></p>
+    <p class="række">Svartid <span>Inden for 24 timer</span></p>
+    <p class="række">Åbent <span>Hverdage 8-16</span></p>
+</div>
+
 {% endblock %}

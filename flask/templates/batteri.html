@@ -1,19 +1,89 @@
 {% extends "base.html" %}
 
 {% block styles %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='batteri.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='batteri.css') }}">
 {% endblock %}
 
 {% block header %}Batteri{% endblock %}
 
 {% block content %}
-    
-    <div class="batteri">
-        <div class="card"></div>
-        <div class="card"></div>
-        <div class="card"></div>
-        <div class="card card-wide"></div>
-        <div class="card card-wide"></div>
-        <div class="card card-full"></div>
+
+<!-- Fire statuskort -->
+<div class="card">
+    <p class="titel">Batteriniveau</p>
+    <p class="tal">{{ seneste.procent }} %</p>
+    <div class="bjaelke"><div class="fyld fyld-{{ farve }}" data-procent="{{ seneste.procent }}"></div></div>
+</div>
+
+<div class="card">
+    <p class="titel">Spænding</p>
+    <p class="tal">{{ seneste.spaending }} V</p>
+    <p class="lille">Målt via ADC</p>
+</div>
+
+<div class="card">
+    <p class="titel">Status</p>
+    <p class="tal {{ farve }}">{{ status }}</p>
+</div>
+
+<div class="card">
+    <p class="titel">Sidst målt</p>
+    <p class="tal">{{ seneste.tidspunkt.strftime("%H:%M") }}</p>
+    <p class="lille">{{ seneste.tidspunkt.strftime("%d/%m") }}</p>
+</div>
+
+<!-- Graf over de sidste 24 timer med en stiplet linje ved 20 % -->
+<div class="card card-full">
+    <p class="titel">Batteriniveau, sidste 24 timer</p>
+    <div class="graf">
+        <canvas id="graf" data-tider='{{ graf_tider | tojson }}' data-procent='{{ graf_procent | tojson }}'></canvas>
     </div>
+</div>
+
+<!-- De 5 nyeste målinger -->
+<div class="card card-wide">
+    <p class="titel">Seneste målinger</p>
+    {% for m in seneste_maalinger %}
+        <p class="række maaling">
+            <span class="lille">{{ m.tidspunkt.strftime("%d/%m %H:%M") }}</span>
+            <span>{{ m.procent }} %</span>
+            <span class="hoejre">{{ m.spaending }} V</span>
+        </p>
+    {% endfor %}
+</div>
+
+<!-- Advarselsgrænser -->
+<div class="card card-wide">
+    <p class="titel">Advarselsgrænser</p>
+    <p class="række"><span><span class="gul">●</span> Lavt batteri</span> <span>under 20 %</span></p>
+    <p class="række"><span><span class="rød">●</span> Kritisk</span> <span>under 10 %</span></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
+<script>
+    // Sætter bjælkens bredde ud fra batteriprocenten
+    const fyld = document.querySelector(".fyld");
+    fyld.style.width = fyld.dataset.procent + "%";
+
+    // Grafen
+    const graf = document.getElementById("graf");
+    const procent = JSON.parse(graf.dataset.procent);
+    new Chart(graf, {
+        type: "line",
+        data: {
+            labels: JSON.parse(graf.dataset.tider),
+            datasets: [
+                { data: procent },
+                { data: procent.map(() => 20), borderColor: "#E0A33A", borderDash: [5, 5], pointRadius: 0 }
+            ]
+        },
+        options: {
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { min: 0, max: 100 } }
+        }
+    });
+</script>
+
 {% endblock %}

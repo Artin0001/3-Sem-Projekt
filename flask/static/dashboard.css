@@ -3,6 +3,13 @@
     padding: 14px 16px;
 }
 
+/* Kortene tilpasser sig indholdet og står øverst (alle sider der bruger dashboard.css) */
+.main {
+    grid-template-rows: auto;
+    padding-top: 0;
+    align-content: start;
+}
+
 /* Overskrift øverst i kortet */
 .titel {
     margin: 0 0 6px;

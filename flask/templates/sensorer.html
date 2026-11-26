@@ -1,19 +1,57 @@
 {% extends "base.html" %}
 
 {% block styles %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='sensorer.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='sensorer.css') }}">
 {% endblock %}
 
 {% block header %}Sensorer{% endblock %}
 
 {% block content %}
-    
-    <div class="sensorer">
-        <div class="card"></div>
-        <div class="card"></div>
-        <div class="card"></div>
-        <div class="card card-wide"></div>
-        <div class="card card-wide"></div>
-        <div class="card card-full"></div>
-    </div>
+
+<!-- Fire statuskort -->
+<div class="card">
+    <p class="titel">HC-SR04</p>
+    <p class="tal">{{ hc.afstand_cm }} cm</p>
+    {% if hc.afstand_cm < advarselsafstand %}
+        <p class="lille gul">Forhindring</p>
+    {% else %}
+        <p class="lille grøn">Ingen forhindring</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <p class="titel">VL53L0X</p>
+    <p class="tal">{{ vl.afstand_cm }} cm</p>
+    <p class="lille">Niveauforskelle</p>
+</div>
+
+<div class="card">
+    <p class="titel">Advarselsafstand</p>
+    <p class="tal">{{ advarselsafstand }} cm</p>
+    <p class="lille">Fra Indstillinger</p>
+</div>
+
+<div class="card">
+    <p class="titel">Advarsler i dag</p>
+    <p class="tal">{{ advarsler }}</p>
+    <p class="lille">Under {{ advarselsafstand }} cm</p>
+</div>
+
+<!-- De 10 nyeste målinger fra begge sensorer -->
+<div class="card card-full">
+    <p class="titel">Seneste målinger</p>
+    {% for m in maalinger %}
+        <p class="række maaling">
+            <span class="lille">{{ m.tidspunkt.strftime("%d/%m %H:%M") }}</span>
+            <span>{{ m.sensor }}</span>
+            {% if m.sensor == "HC-SR04" and m.afstand_cm < advarselsafstand %}
+                <span class="hoejre gul">{{ m.afstand_cm }} cm</span>
+            {% else %}
+                <span class="hoejre">{{ m.afstand_cm }} cm</span>
+            {% endif %}
+        </p>
+    {% endfor %}
+</div>
+
 {% endblock %}

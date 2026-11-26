@@ -2,6 +2,7 @@
 
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='fejllog.css') }}">
 {% endblock %}
 
 {% block header %}Fejllog{% endblock %}
@@ -26,14 +27,21 @@
     {% endfor %}
 </div>
 
-<!-- Alle fejl, nyeste først -->
+<!-- Alle fejl, nyeste først. Uløste fejl kan markeres som løst. -->
 <div class="card card-full">
     <p class="titel">Alle fejl</p>
     {% for f in data %}
-        <p class="række">
+        <div class="række">
             {{ f.komponent }}: {{ f.besked }}
-            {% if f.loest %}<span class="grøn">Løst</span>{% else %}<span class="rød">Uløst</span>{% endif %}
-        </p>
+            {% if f.loest %}
+                <span class="grøn">Løst</span>
+            {% else %}
+                <form method="POST" action="/marker-loest">
+                    <input type="hidden" name="fejl_id" value="{{ f.id }}">
+                    <button class="loes-knap">Markér som løst</button>
+                </form>
+            {% endif %}
+        </div>
     {% endfor %}
 </div>
 
