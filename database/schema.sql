@@ -53,5 +53,19 @@ CREATE TABLE config_settings (
     vaerdi TEXT
 );
 
+-- Vedligeholdelseslog: noter fra teknikeren og sendte kommandoer
+CREATE TABLE vedligehold (
+    id SERIAL PRIMARY KEY,
+    tidspunkt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    beskrivelse TEXT
+);
+
+-- Stored procedure: markerer en fejl som løst. Kaldes fra fejllog-siden.
+CREATE OR REPLACE PROCEDURE marker_fejl_loest(fejl_id INTEGER)
+LANGUAGE SQL
+AS $$
+    UPDATE error_logs SET loest = TRUE WHERE id = fejl_id;
+$$;
+
 
 SET client_encoding = 'UTF8';

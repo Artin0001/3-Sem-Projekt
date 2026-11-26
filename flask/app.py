@@ -41,11 +41,11 @@ DB_BRUGER = os.environ.get("DB_BRUGER", "postgres")
 DB_KODE = os.environ.get("DB_KODE")
 API_TOKEN = os.environ.get("API_TOKEN")
 
-# Henter data fra databasen
-def hent_data(sql):
+# Henter data fra databasen. Værdier kan sendes med til %s i SQL'en.
+def hent_data(sql, vaerdier=None):
     forbindelse = psycopg2.connect(host=DB_HOST, dbname=DB_NAVN, user=DB_BRUGER, password=DB_KODE)
     cursor = forbindelse.cursor(cursor_factory=RealDictCursor)
-    cursor.execute(sql)
+    cursor.execute(sql, vaerdier)
     data = cursor.fetchall()
     forbindelse.close()
     return data
@@ -57,6 +57,12 @@ def gem_data(sql, vaerdier):
     cursor.execute(sql, vaerdier)
     forbindelse.commit()
     forbindelse.close()
+
+# Sender en kommando til stokken og skriver den i vedligeholdelsesloggen
+def send_kommando(kommando):
+    gem_data("INSERT INTO vedligehold (beskrivelse) VALUES (%s)", ["Kommando sendt: " + kommando])
+    # Når MQTT er sat op på serveren, tilføjes én linje her, f.eks.:
+    # mqtt_klient.publish("smartstok/kommando", kommando)
 
 # Henter indstillinger. Bruger standardværdier, hvis intet er gemt endnu.
 def hent_indstillinger():
@@ -163,26 +169,92 @@ def dashboard():
 @app.route("/batteri")
 @login_required
 def batteri():
-    data = hent_data("SELECT * FROM battery_status ORDER BY tidspunkt DESC")
-    return render_template("batteri.html", data=data)
+    # Den nyeste måling
+    seneste = hent_data("SELECT * FROM battery_status ORDER BY tidspunkt DESC, id DESC LIMIT 1")[0]
+
+    # Status ud fra batteriprocenten
+    if seneste["procent"] >= 20:
+        status, farve = "Normal", "grøn"
+    elif seneste["procent"] >= 10:
+        status, farve = "Lavt", "gul"
+    else:
+        status, farve = "Kritisk", "rød"
+
+    # De 5 nyeste målinger til listen
+    seneste_maalinger = hent_data("SELECT * FROM battery_status ORDER BY tidspunkt DESC, id DESC LIMIT 5")
+
+    # Målinger fra de sidste 24 timer til grafen, ældste først
+    maalinger = hent_data(
+        "SELECT * FROM battery_status "
+        "WHERE tidspunkt > NOW() - INTERVAL '24 hours' ORDER BY tidspunkt, id"
+    )
+    graf_tider = []
+    graf_procent = []
+    for m in maalinger:
+        graf_tider.append(m["tidspunkt"].strftime("%H:%M"))
+        graf_procent.append(m["procent"])
+
+    return render_template("batteri.html", seneste=seneste, status=status, farve=farve,
+                           seneste_maalinger=seneste_maalinger,
+                           graf_tider=graf_tider, graf_procent=graf_procent)
 
 @app.route("/sensorer")
 @login_required
 def sensorer():
-    data = hent_data("SELECT * FROM sensor_data ORDER BY tidspunkt DESC")
-    return render_template("sensorer.html", data=data)
+    # Den nyeste måling fra hver sensor
+    hc = hent_data("SELECT * FROM sensor_data WHERE sensor = 'HC-SR04' ORDER BY tidspunkt DESC, id DESC LIMIT 1")
+    vl = hent_data("SELECT * FROM sensor_data WHERE sensor = 'VL53L0X' ORDER BY tidspunkt DESC, id DESC LIMIT 1")
+
+    # Advarselsafstanden fra Indstillinger
+    advarselsafstand = int(hent_indstillinger()["afstand"])
+
+    # Hvor mange gange HC-SR04 har målt under advarselsafstanden i dag
+    advarsler = hent_data(
+        "SELECT COUNT(*) AS antal FROM sensor_data "
+        "WHERE sensor = 'HC-SR04' AND afstand_cm < %s AND tidspunkt::date = CURRENT_DATE",
+        [advarselsafstand]
+    )
+
+    # De 10 nyeste målinger fra begge sensorer
+    maalinger = hent_data("SELECT * FROM sensor_data ORDER BY tidspunkt DESC, id DESC LIMIT 10")
+
+    return render_template("sensorer.html",
+        hc=hc[0] if hc else None,
+        vl=vl[0] if vl else None,
+        advarselsafstand=advarselsafstand,
+        advarsler=advarsler[0]["antal"],
+        maalinger=maalinger)
 
 @app.route("/enheder")
 @login_required
 def enheder():
-    data = hent_data("SELECT * FROM device_status")
-    return render_template("enheder.html", data=data)
+    # Den nyeste status for hver enhed
+    alle_enheder = hent_data("SELECT DISTINCT ON (enhed) * FROM device_status ORDER BY enhed, tidspunkt DESC")
+
+    # De 10 nyeste statusændringer
+    historik = hent_data("SELECT * FROM device_status ORDER BY tidspunkt DESC, id DESC LIMIT 10")
+
+    # Tæller hvor mange enheder der er online
+    online = 0
+    for enhed in alle_enheder:
+        if enhed["online"]:
+            online += 1
+
+    return render_template("enheder.html", enheder=alle_enheder, historik=historik, online=online)
 
 @app.route("/sos-historik")
 @login_required
 def sos_historik():
-    data = hent_data("SELECT * FROM sos_events ORDER BY tidspunkt DESC")
-    return render_template("sos_historik.html", data=data)
+    # Alle SOS-hændelser, nyeste først
+    alle_sos = hent_data("SELECT * FROM sos_events ORDER BY tidspunkt DESC, id DESC")
+
+    # Antal SOS de sidste 7 dage
+    sidste_7_dage = hent_data("SELECT COUNT(*) AS antal FROM sos_events WHERE tidspunkt > NOW() - INTERVAL '7 days'")
+
+    return render_template("sos_historik.html",
+        alle_sos=alle_sos,
+        sidste_7_dage=sidste_7_dage[0]["antal"],
+        paaroerende=hent_indstillinger())
 
 @app.route("/fejllog")
 @login_required
@@ -197,10 +269,36 @@ def fejllog():
 
     return render_template("fejllog.html", data=data, pr_komponent=pr_komponent, eftersyn=eftersyn)
 
-@app.route("/vedligeholdelse")
+# Markerer en fejl som løst ved at kalde stored procedure i databasen
+@app.route("/marker-loest", methods=["POST"])
+@login_required
+def marker_loest():
+    fejl_id = request.form.get("fejl_id")
+    gem_data("CALL marker_fejl_loest(%s)", [fejl_id])
+    return redirect("/fejllog")
+
+@app.route("/vedligeholdelse", methods=["GET", "POST"])
 @login_required
 def vedligeholdelse():
-    return render_template("vedligeholdelse.html")
+    # Gemmer en ny note fra teknikeren
+    if request.method == "POST":
+        beskrivelse = request.form.get("beskrivelse")
+        if beskrivelse:
+            gem_data("INSERT INTO vedligehold (beskrivelse) VALUES (%s)", [beskrivelse])
+        return redirect("/vedligeholdelse")
+
+    log = hent_data("SELECT * FROM vedligehold ORDER BY tidspunkt DESC, id DESC LIMIT 15")
+    return render_template("vedligeholdelse.html", log=log)
+
+# Modtager et tryk på en af testknapperne
+@app.route("/kommando", methods=["POST"])
+@login_required
+def kommando():
+    navn = request.form.get("kommando")
+    tilladte = ["Test vibration", "Test buzzer", "Fold støttefod ud", "Fold støttefod ind"]
+    if navn in tilladte:
+        send_kommando(navn)
+    return redirect("/vedligeholdelse")
 
 @app.route("/indstillinger", methods=["GET", "POST"])
 @login_required

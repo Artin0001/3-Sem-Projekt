@@ -1,21 +1,36 @@
-.vedligeholdelse {
-    grid-column: 1 / -1;
+/* De fire testknapper i to kolonner */
+.knap-gitter {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 18px;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
 }
 
-.vedligeholdelse .card {
-    grid-column: span 2;
-    min-height: 110px;
+/* Knapper i samme stil som resten af siden */
+.knap {
+    padding: 8px 12px;
+    border: 1px solid #444;
+    border-radius: 8px;
+    background-color: #2A2A2A;
+    color: #FFFFFF;
+    font-family: inherit;
+    cursor: pointer;
 }
 
-.vedligeholdelse .card-wide {
-    grid-column: span 3;
-    min-height: 220px;
+.knap:hover {
+    background-color: #3A3A3A;
 }
 
-.vedligeholdelse .card-full {
-    grid-column: 1 / -1;
-    min-height: 160px;
+/* Tekstfeltet til noter */
+.felt {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 8px;
+    padding: 8px 10px;
+    border: 1px solid #444;
+    border-radius: 8px;
+    background-color: #2A2A2A;
+    color: #FFFFFF;
+    font-family: inherit;
 }

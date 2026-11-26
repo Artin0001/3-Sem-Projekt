@@ -1,19 +1,53 @@
 {% extends "base.html" %}
 
 {% block styles %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='sos_historik.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='sos_historik.css') }}">
 {% endblock %}
 
-{% block header %}SOS Historik{% endblock %}
+{% block header %}SOS-historik{% endblock %}
 
 {% block content %}
-    
-    <div class="sos_historik">
-        <div class="card"></div>
-        <div class="card"></div>
-        <div class="card"></div>
-        <div class="card card-wide"></div>
-        <div class="card card-wide"></div>
-        <div class="card card-full"></div>
-    </div>
+
+<!-- Fire statuskort -->
+<div class="card">
+    <p class="titel">SOS i alt</p>
+    <p class="tal">{{ alle_sos | length }}</p>
+</div>
+
+<div class="card">
+    <p class="titel">Sidste 7 dage</p>
+    <p class="tal {{ 'rød' if sidste_7_dage > 0 }}">{{ sidste_7_dage }}</p>
+</div>
+
+<div class="card">
+    <p class="titel">Seneste SOS</p>
+    {% if alle_sos %}
+        <p class="tal">{{ alle_sos[0].tidspunkt.strftime("%H:%M") }}</p>
+        <p class="lille">{{ alle_sos[0].tidspunkt.strftime("%d/%m") }}</p>
+    {% else %}
+        <p class="tal">–</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <p class="titel">Pårørende</p>
+    <p class="tal">{{ paaroerende.navn }}</p>
+    <p class="lille">{{ paaroerende.email }}</p>
+</div>
+
+<!-- Alle SOS-hændelser med link til positionen på Google Maps -->
+<div class="card card-full">
+    <p class="titel">Alle SOS-hændelser</p>
+    {% for s in alle_sos %}
+        <p class="række maaling">
+            <span class="lille">{{ s.tidspunkt.strftime("%d/%m %H:%M") }}</span>
+            <a class="link" href="https://maps.google.com/?q={{ s.lat }},{{ s.lon }}" target="_blank">Vis på kort ↗</a>
+            <span class="hoejre">{{ s.status }}</span>
+        </p>
+    {% else %}
+        <p class="lille">Ingen SOS-hændelser endnu</p>
+    {% endfor %}
+</div>
+
 {% endblock %}
