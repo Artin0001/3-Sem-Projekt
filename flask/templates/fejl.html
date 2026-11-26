@@ -1,0 +1,16 @@
+{# Denne side vises, hvis databasen ikke kan nås #}
+{% extends "base.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='fejl.css') }}">
+{% endblock %}
+
+{% block header %}Der opstod en fejl{% endblock %}
+
+{% block content %}
+<div class="card card-full fejl-kort">
+    <p class="fejl-titel">⚠ Ingen forbindelse til databasen</p>
+    <p class="fejl-tekst">{{ besked }}</p>
+    <a href="{{ request.path }}" class="fejl-knap">Prøv igen</a>
+</div>
+{% endblock %}

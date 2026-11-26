@@ -5,6 +5,7 @@ body {
     margin: 0;
     grid-template-columns: 220px 1fr;   /* ÆNDRET: bredere sidebar */
     grid-template-rows: 60px 1fr;
+     font-family: Arial, sans-serif;
 }
 
 .header {

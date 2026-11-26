@@ -3,18 +3,19 @@
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 18px;
+    gap: 12px;
     color: white;
 }
 
+/* Luft i kortene */
 .indstillinger .card {
-    padding: 20px;
+    padding: 16px 20px;
 }
 
-/* Rettelse 2: mindre overskrifter */
+/* Overskrifter i kortene */
 .indstillinger h2 {
-    font-size: 16px;
-    margin-top: 0;
+    font-size: 17px;
+    margin: 0 0 8px;
 }
 
 /* Række: navn til venstre, værdi til højre */
@@ -22,22 +23,23 @@
     display: flex;
     justify-content: space-between;
     margin: 0;
-    padding: 10px 0;
+    padding: 6px 0;
     border-bottom: 1px solid #2A2A2A;
     color: #B0B0B0;
+    font-size: 16px;
 }
 
-/* Felterne i rækkerne skal ligne almindelig tekst */
+/* Felterne i rækkerne ligner almindelig tekst */
 .række input,
 .række select {
     border: none;
     background: #1E1E1E;
     color: white;
     font-size: 16px;
-    font-family: inherit;   /* Rettelse 5 */
+    font-family: inherit;
 }
 
-/* Rettelse 3: kun talfeltet får en fast bredde */
+/* Kun talfeltet får en fast bredde */
 .række input {
     width: 60px;
     text-align: right;
@@ -49,33 +51,37 @@
     color: #4CAF50;
 }
 
-/* Rettelse 4: grå "Navn" og "E-mail" */
+/* Grå tekst over inputfelterne */
 .felt-navn {
+    display: block;
+    margin-top: 6px;
     color: #B0B0B0;
+    font-size: 16px;
 }
 
-/* Fælles stil for Pårørende-felterne og knapperne */
+/* Inputfelter og knapper */
 .felt,
 .indstillinger button {
     background: #2A2A2A;
     border: 1px solid #444;
     border-radius: 8px;
     color: white;
-    padding: 10px;
-    margin-top: 10px;
-    font-family: inherit;   /* Rettelse 5 */
+    padding: 6px 10px;
+    margin-top: 4px;
+    font-size: 16px;
+    font-family: inherit;
 }
 
-/* Pårørende-felterne fylder hele bredden */
+/* Inputfelterne fylder hele bredden */
 .felt {
     display: block;
     width: 100%;
     box-sizing: border-box;
 }
 
-/* Bjælken nederst: knapperne til højre */
+/* Tynd bjælke med knapperne nederst til højre */
 .knapper {
-    grid-column: 1 / -1;    /* Rettelse 1 */
+    grid-column: 1 / -1;
     display: flex;
     justify-content: flex-end;
     gap: 8px;
@@ -85,4 +91,12 @@
 .besked {
     grid-column: 1 / -1;
     margin: 0;
+}
+
+.fejl-besked {
+    color: #E57373;
+}
+
+.succes-besked {
+    color: #4CAF50;
 }
