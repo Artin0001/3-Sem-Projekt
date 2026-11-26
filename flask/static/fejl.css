@@ -1,0 +1,40 @@
+/* Kortet tilpasser sig indholdet */
+.main {
+    grid-template-rows: auto;
+}
+
+/* Rød boks rundt om fejlen */
+.fejl-kort {
+    padding: 24px;
+    background-color: #2A1A1A;
+    border: 1px solid #E57373;
+}
+
+/* Rød overskrift */
+.fejl-titel {
+    margin: 0 0 8px;
+    color: #E57373;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+/* Beskeden */
+.fejl-tekst {
+    margin: 0 0 16px;
+    color: #E6E6E6;
+    font-size: 14px;
+}
+
+/* "Prøv igen"-knappen */
+.fejl-knap {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background-color: #2A2A2A;
+    color: #FFFFFF;
+    text-decoration: none;
+}
+
+.fejl-knap:hover {
+    background-color: #3A3A3A;
+}

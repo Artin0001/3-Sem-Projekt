@@ -9,8 +9,8 @@
 {% block content %}
 <form method="POST" class="indstillinger">
 
-    {% if error %}<p class="besked">{{ error }}</p>{% endif %}
-    {% if success %}<p class="besked">{{ success }}</p>{% endif %}
+    {% if error %}<p class="besked fejl-besked">{{ error }}</p>{% endif %}
+    {% if success %}<p class="besked succes-besked">{{ success }}</p>{% endif %}
 
     <div class="card">
         <h2>Advarsler</h2>
@@ -50,11 +50,12 @@
     <div class="card">
         <h2>Konto</h2>
         <p class="række">Bruger <span>admin</span></p>
-        <p class="række">Sprog <span>Dansk</span></p>
-        <button type="button" class="lille-knap">Skift adgangskode</button>
+        <label class="felt-navn">Nuværende adgangskode <input type="password" name="nuvaerende" class="felt"></label>
+        <label class="felt-navn">Ny adgangskode <input type="password" name="ny" class="felt"></label>
+        <label class="felt-navn">Gentag ny adgangskode <input type="password" name="gentag" class="felt"></label>
     </div>
 
-    <div class="card knapper">
+    <div class="knapper">
         <button type="reset">Nulstil</button>
         <button type="submit">Gem ændringer</button>
     </div>

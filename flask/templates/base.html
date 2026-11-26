@@ -5,41 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
     {% block styles %}{% endblock %}
-    <title>Home</title>
-
+    <title>Smart Stok</title>
 </head>
 <body>
-    <header class="header">{% block header %}Overblik{% endblock %}</header>
+    <header class="header">{% block header %}{% endblock %}</header>
+
     <section class="sidebar">
-            <h3>Smart Stok</h3>
-            <nav class="menu">
-                <a href="/base" class="menu-item {% if request.path == '/base' %}menu-item-is-active{% endif %}">Dashboard</a>
-                <a href="/batteri" class="menu-item {% if request.path == '/batteri' %}menu-item-is-active{% endif %}">Batteri</a>
-                <a href="/sensorer" class="menu-item {% if request.path == '/sensorer' %}menu-item-is-active{% endif %}">Sensorer</a>
-                <a href="/enheder" class="menu-item {% if request.path == '/enheder' %}menu-item-is-active{% endif %}">Enheder</a>
-                <a href="/sos-historik" class="menu-item {% if request.path == '/sos-historik' %}menu-item-is-active{% endif %}">SOS-historik</a>
-                <a href="/fejllog" class="menu-item {% if request.path == '/fejllog' %}menu-item-is-active{% endif %}">Fejllog</a>
-                <a href="/vedligeholdelse" class="menu-item {% if request.path == '/vedligeholdelse' %}menu-item-is-active{% endif %}">Vedligeholdelse</a>
-            </nav>
-            <div class="bund-menu">
-                <a href="/support" class="menu-item menu-support {% if request.path == '/support' %}menu-item-is-active{% endif %}">Support</a>
-                <a href="/indstillinger" class="menu-item menu-indstillinger {% if request.path == '/indstillinger' %}menu-item-is-active{% endif %}">Indstillinger</a>
-                <a href="/logud" class="menu-item logud">Log ud</a>
-            </div>
+        <h3>Smart Stok</h3>
+        <nav class="menu">
+            <a href="/dashboard" class="menu-item {% if request.path == '/dashboard' %}menu-item-is-active{% endif %}">Dashboard</a>
+            <a href="/batteri" class="menu-item {% if request.path == '/batteri' %}menu-item-is-active{% endif %}">Batteri</a>
+            <a href="/sensorer" class="menu-item {% if request.path == '/sensorer' %}menu-item-is-active{% endif %}">Sensorer</a>
+            <a href="/enheder" class="menu-item {% if request.path == '/enheder' %}menu-item-is-active{% endif %}">Enheder</a>
+            <a href="/sos-historik" class="menu-item {% if request.path == '/sos-historik' %}menu-item-is-active{% endif %}">SOS-historik</a>
+            <a href="/fejllog" class="menu-item {% if request.path == '/fejllog' %}menu-item-is-active{% endif %}">Fejllog</a>
+            <a href="/vedligeholdelse" class="menu-item {% if request.path == '/vedligeholdelse' %}menu-item-is-active{% endif %}">Vedligeholdelse</a>
+        </nav>
+        <div class="bund-menu">
+            <a href="/support" class="menu-item {% if request.path == '/support' %}menu-item-is-active{% endif %}">Support</a>
+            <a href="/indstillinger" class="menu-item {% if request.path == '/indstillinger' %}menu-item-is-active{% endif %}">Indstillinger</a>
+            <a href="/logud" class="menu-item">Log ud</a>
+        </div>
     </section>
+
     <main class="main">
-        {% block content %}
-        <div class="card"></div>
-        <div class="card"></div>
-        <div class="card"></div>
-        <div class="card"></div>
-        <div class="card card-wide"></div>
-        <div class="card card-wide"></div>
-        <div class="card card-full"></div>
-        {% endblock %}
+        {% block content %}{% endblock %}
     </main>
-
 </body>
-
-
 </html>

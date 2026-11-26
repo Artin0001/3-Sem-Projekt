@@ -1,19 +1,40 @@
 {% extends "base.html" %}
 
 {% block styles %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='fejllog.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
 {% endblock %}
 
 {% block header %}Fejllog{% endblock %}
 
 {% block content %}
-    
-    <div class="fejllog">
-        <div class="card"></div>
-        <div class="card"></div>
-        <div class="card"></div>
-        <div class="card card-wide"></div>
-        <div class="card card-wide"></div>
-        <div class="card card-full"></div>
-    </div>
+
+<!-- GROUP BY: antal fejl pr. komponent -->
+<div class="card card-wide">
+    <p class="titel">Fejl pr. komponent</p>
+    {% for k in pr_komponent %}
+        <p class="række">{{ k.komponent }} <span>{{ k.antal }}</span></p>
+    {% endfor %}
+</div>
+
+<!-- HAVING: komponenter med mere end 2 fejl -->
+<div class="card card-wide">
+    <p class="titel">Kræver eftersyn</p>
+    {% for k in eftersyn %}
+        <p class="række">{{ k.komponent }} <span class="gul">Bør tjekkes</span></p>
+    {% else %}
+        <p class="lille">Ingen komponenter har over 2 fejl</p>
+    {% endfor %}
+</div>
+
+<!-- Alle fejl, nyeste først -->
+<div class="card card-full">
+    <p class="titel">Alle fejl</p>
+    {% for f in data %}
+        <p class="række">
+            {{ f.komponent }}: {{ f.besked }}
+            {% if f.loest %}<span class="grøn">Løst</span>{% else %}<span class="rød">Uløst</span>{% endif %}
+        </p>
+    {% endfor %}
+</div>
+
 {% endblock %}

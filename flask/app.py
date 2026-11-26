@@ -1,9 +1,11 @@
-from flask import Flask, render_template, request, redirect, session, url_for
-from werkzeug.security import check_password_hash
+from flask import Flask, render_template, request, redirect, session, url_for, jsonify
+from werkzeug.security import check_password_hash, generate_password_hash
 from functools import wraps
 from dotenv import load_dotenv
+from datetime import datetime
 import re
 import os
+import hmac
 import smtplib
 from email.message import EmailMessage
 import psycopg2
@@ -16,10 +18,17 @@ app.secret_key = os.environ.get("SECRET_KEY")
 
 ADMIN_BRUGER = os.environ.get("ADMIN_BRUGER")
 ADMIN_HASH = os.environ.get("ADMIN_HASH")
-email_monster = r"[^@]+@[^@]+\.[^@]+"
+# Grupper: (brugernavn)@(domæne).(endelse), f.eks. mor@eksempel.dk
+email_monster = r"^([^@]+)@([^@]+)\.([^@]+)$"
 
 def er_gyldig_email(email):
     return bool(re.match(email_monster, email))
+
+# Mindst 8 tegn, ét stort bogstav og ét tal (lookahead)
+adgangskode_monster = r"^(?=.*[A-Z])(?=.*\d).{8,}$"
+
+def er_staerk_adgangskode(kode):
+    return bool(re.match(adgangskode_monster, kode))
 
 # Mailoplysninger hentes fra terminalen, så adgangskoden ikke står i koden.
 MAIL_ADRESSE = os.environ.get("MAIL_ADRESSE")
@@ -30,6 +39,7 @@ DB_HOST = os.environ.get("DB_HOST", "localhost")
 DB_NAVN = os.environ.get("DB_NAVN", "smartstok")
 DB_BRUGER = os.environ.get("DB_BRUGER", "postgres")
 DB_KODE = os.environ.get("DB_KODE")
+API_TOKEN = os.environ.get("API_TOKEN")
 
 # Henter data fra databasen
 def hent_data(sql):
@@ -56,6 +66,13 @@ def hent_indstillinger():
         gemt[raekke["navn"]] = raekke["vaerdi"]
     return gemt
 
+# Henter admin-hashet fra databasen, ellers fra .env
+def hent_admin_hash():
+    raekker = hent_data("SELECT vaerdi FROM config_settings WHERE navn = 'admin_hash'")
+    if raekker:
+        return raekker[0]["vaerdi"]
+    return ADMIN_HASH
+
 #  Sender en mail via Gmail
 def send_mail(til, emne, tekst):
     mail = EmailMessage()
@@ -76,27 +93,72 @@ def login_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
+# Tjekker at forespørgslen har det rigtige bearer token
+def har_gyldigt_token():
+    header = request.headers.get("Authorization", "")
+    return hmac.compare_digest(header, "Bearer " + API_TOKEN)
+
+# Viser en pæn side i stedet for at crashe, hvis databasen ikke kan nås
+@app.errorhandler(psycopg2.OperationalError)
+def database_fejl(fejl):
+    print(fejl)
+    return render_template("fejl.html", besked="Databasen kan ikke nås lige nu. Prøv igen om lidt."), 503
+
+
 @app.route("/", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
         username = request.form.get("username")
         password = request.form.get("password")
-        if username == ADMIN_BRUGER and check_password_hash(ADMIN_HASH, password):
+        if username == ADMIN_BRUGER and check_password_hash(hent_admin_hash(), password):
             session["logged_in"] = True
-            return redirect(url_for("base"))
+            return redirect(url_for("dashboard"))
         else:
             return render_template("login.html", error="Forkert brugernavn eller adgangskode")
     return render_template("login.html")
 
-@app.route("/base")
+@app.route("/dashboard")
 @login_required
-def base():
+def dashboard():
     batteri = hent_data("SELECT * FROM battery_status ORDER BY tidspunkt DESC LIMIT 1")
-    sensorer = hent_data("SELECT * FROM sensor_data ORDER BY tidspunkt DESC LIMIT 10")
+    afstand = hent_data("SELECT * FROM sensor_data WHERE sensor = 'HC-SR04' ORDER BY tidspunkt DESC, id DESC LIMIT 1")
     enheder = hent_data("SELECT DISTINCT ON (enhed) * FROM device_status ORDER BY enhed, tidspunkt DESC")
-    sos = hent_data("SELECT * FROM sos_events ORDER BY tidspunkt DESC LIMIT 5")
-    fejl = hent_data("SELECT * FROM error_logs WHERE loest = FALSE")
-    return render_template("base.html", batteri=batteri, sensorer=sensorer, enheder=enheder, sos=sos, fejl=fejl)
+    sos = hent_data("SELECT COUNT(*) AS antal FROM sos_events WHERE tidspunkt > NOW() - INTERVAL '7 days'")
+
+    # De 5 nyeste hændelser: SOS og uløste fejl samlet i én liste
+    haendelser = hent_data("""
+        SELECT tidspunkt, 'SOS aktiveret' AS tekst FROM sos_events
+        UNION ALL
+        SELECT tidspunkt, CONCAT(komponent, ': ', besked) FROM error_logs WHERE loest = FALSE
+        ORDER BY tidspunkt DESC LIMIT 5
+    """)
+
+    # Tæller hvor mange enheder der er online
+    online = 0
+    for enhed in enheder:
+        if enhed["online"]:
+            online += 1
+
+        # de 20 seneste målinger til grafen, ældeste først
+        maalinger = hent_data("SELECT tidspunkt, afstand_cm FROM sensor_data WHERE sensor = 'HC-SR04' ORDER BY tidspunkt DESC LIMIT 20")
+        maalinger.reverse()
+
+        graf_tider = []
+        graf_afstande = []
+        for m in maalinger:
+            graf_tider.append(m["tidspunkt"].strftime("%H:%M")) # Gemmer kun klokkeslættet, f.eks. "14:05"
+            graf_afstande.append(m["afstand_cm"])
+
+    return render_template("dashboard.html",
+        opdateret=datetime.now().strftime("%H:%M:%S"),
+        batteri=batteri[0] if batteri else None,
+        afstand=afstand[0] if afstand else None,
+        enheder=enheder,
+        online=online,
+        sos=sos[0]["antal"],
+        haendelser=haendelser,
+        graf_tider=graf_tider,
+        graf_afstande=graf_afstande)
 
 @app.route("/batteri")
 @login_required
@@ -126,7 +188,14 @@ def sos_historik():
 @login_required
 def fejllog():
     data = hent_data("SELECT * FROM error_logs ORDER BY tidspunkt DESC")
-    return render_template("fejllog.html", data=data)
+
+    # Antal fejl pr. komponent (GROUP BY)
+    pr_komponent = hent_data("SELECT komponent, COUNT(*) AS antal FROM error_logs GROUP BY komponent ORDER BY antal DESC")
+
+    # Kun komponenter med mere end 2 fejl (HAVING)
+    eftersyn = hent_data("SELECT komponent FROM error_logs GROUP BY komponent HAVING COUNT(*) > 2")
+
+    return render_template("fejllog.html", data=data, pr_komponent=pr_komponent, eftersyn=eftersyn)
 
 @app.route("/vedligeholdelse")
 @login_required
@@ -150,6 +219,17 @@ def indstillinger():
         if not er_gyldig_email(indstillinger["email"]):
             return render_template("indstillinger.html", gemt=hent_indstillinger(), error="Skriv en gyldig e-mail")
 
+        # Skift adgangskode, hvis feltet "ny" er udfyldt
+        ny = request.form.get("ny")
+        if ny:
+            if not check_password_hash(hent_admin_hash(), request.form.get("nuvaerende")):
+                return render_template("indstillinger.html", gemt=hent_indstillinger(), error="Den nuværende adgangskode er forkert")
+            if ny != request.form.get("gentag"):
+                return render_template("indstillinger.html", gemt=hent_indstillinger(), error="De nye adgangskoder er ikke ens")
+            if not er_staerk_adgangskode(ny):
+                return render_template("indstillinger.html", gemt=hent_indstillinger(), error="Mindst 8 tegn, ét stort bogstav og ét tal")
+            indstillinger["admin_hash"] = generate_password_hash(ny)
+
         # Gemmer hver indstilling som en række i config_settings
         for navn, vaerdi in indstillinger.items():
             gem_data(
@@ -161,6 +241,29 @@ def indstillinger():
         return render_template("indstillinger.html", gemt=hent_indstillinger(), success="Indstillingerne er gemt")
 
     return render_template("indstillinger.html", gemt=hent_indstillinger())
+@app.route("/skift-adgangskode", methods=["GET", "POST"])
+@login_required
+def skift_adgangskode():
+    if request.method == "POST":
+        nuvaerende = request.form.get("nuvaerende")
+        ny = request.form.get("ny")
+        gentag = request.form.get("gentag")
+
+        if not check_password_hash(hent_admin_hash(), nuvaerende):
+            return render_template("skift_adgangskode.html", error="Den nuværende adgangskode er forkert")
+        if ny != gentag:
+            return render_template("skift_adgangskode.html", error="De nye adgangskoder er ikke ens")
+        if not er_staerk_adgangskode(ny):
+            return render_template("skift_adgangskode.html", error="Mindst 8 tegn, ét stort bogstav og ét tal")
+
+        gem_data(
+            "INSERT INTO config_settings (navn, vaerdi) VALUES (%s, %s) "
+            "ON CONFLICT (navn) DO UPDATE SET vaerdi = EXCLUDED.vaerdi",
+            ("admin_hash", generate_password_hash(ny))
+        )
+        return render_template("skift_adgangskode.html", success="Adgangskoden er ændret")
+
+    return render_template("skift_adgangskode.html")
 
 @app.route("/support", methods=["GET", "POST"])
 @login_required
@@ -191,6 +294,29 @@ def mobil():
         {"navn": "Vejkryds", "lat": 55.6842, "lon": 12.5698, "besked": "Du nærmer dig et vejkryds"},
     ]
     return render_template("mobil.html", steder=steder)
+
+# Modtager SOS fra stokken, f.eks. {"lat": 55.68, "lon": 12.57}
+@app.route("/api/sos", methods=["POST"])
+def api_sos():
+    if not har_gyldigt_token():
+        return jsonify({"fejl": "Ugyldigt token"}), 401
+
+    data = request.get_json(silent=True) or {}
+    lat = data.get("lat")
+    lon = data.get("lon")
+    if lat is None or lon is None:
+        return jsonify({"fejl": "lat og lon mangler"}), 400
+
+    gem_data("INSERT INTO sos_events (lat, lon, status) VALUES (%s, %s, %s)", (lat, lon, "Modtaget"))
+
+    # Sender mail til den pårørende fra Indstillinger
+    kort = "https://maps.google.com/?q=" + str(lat) + "," + str(lon)
+    try:
+        send_mail(hent_indstillinger()["email"], "SOS fra Smart Stok", "Brugeren har brug for hjælp.\n\nPosition: " + kort)
+    except Exception as fejl:
+        print(fejl)
+
+    return jsonify({"besked": "SOS modtaget"}), 201
 
 @app.route("/logud")
 def logud():
