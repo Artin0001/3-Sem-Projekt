@@ -7,7 +7,6 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='mobil.css') }}">
     <title>Stok Mobil</title>
-
 </head>
 
 <body>
@@ -37,12 +36,12 @@
     <!-- Stederne fra Python som JSON -->
     <script id="steder-data" type="application/json">{{ steder | tojson }}</script>
 
-       <script>
+    <script>
         const steder = JSON.parse(document.getElementById("steder-data").textContent);
         const sagt = [];
 
-        // Kortet, med stederne sat ind som nåle
-        const map = L.map("map").setView([55.6833, 12.5713], 15);
+        // Kortet starter ved EK på Nørrebrogade, med stederne sat ind som nåle
+        const map = L.map("map").setView([55.690750, 12.554280], 17);
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
         for (const sted of steder) {
             L.marker([sted.lat, sted.lon]).addTo(map).bindPopup(sted.navn);
@@ -69,7 +68,7 @@
             mig.setLatLng([lat, lon]);
             map.setView([lat, lon]);
 
-            // Find nærmeste sted, og læs op hvis vi er under 100 m fra et sted
+            // Find nærmeste sted, og læs op hvis vi er under 25 m fra et sted
             let naermeste = null;
             let kortest = Infinity;
             for (const sted of steder) {
@@ -78,7 +77,7 @@
                     kortest = meter;
                     naermeste = sted;
                 }
-                if (meter < 100 && !sagt.includes(sted.navn)) {
+                if (meter < 25 && !sagt.includes(sted.navn)) {
                     sig(sted.besked);
                     sagt.push(sted.navn);
                 }
