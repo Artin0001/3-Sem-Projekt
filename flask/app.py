@@ -387,9 +387,8 @@ def support():
 @app.route("/mobil")
 def mobil():
     steder = [
-        {"navn": "Nørreport Station", "lat": 55.6833, "lon": 12.5713, "besked": "Du nærmer dig Nørreport Station"},
-        {"navn": "Cykelsti", "lat": 55.6824, "lon": 12.5701, "besked": "Der er registreret en cykelsti i nærheden"},
-        {"navn": "Vejkryds", "lat": 55.6842, "lon": 12.5698, "besked": "Du nærmer dig et vejkryds"},
+        {"navn": "Nørrebrogade", "lat": 55.690908, "lon": 12.554000, "besked": "Du nærmer dig Nørrebrogade. Pas på cykelstien"},
+        {"navn": "Lyskryds", "lat": 55.690595, "lon": 12.554562, "besked": "Du nærmer dig et lyskryds ved Nørrebrogade og Kapelvej"},
     ]
     return render_template("mobil.html", steder=steder)
 
