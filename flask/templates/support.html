@@ -9,13 +9,20 @@
 
 {% block content %}
 
-<!-- Formular til support -->
 <div class="card card-wide">
     <p class="titel">Skriv til support</p>
     <form method="POST" action="/support">
-        <label class="felt-navn">E-mail <input class="felt" type="email" name="email" placeholder="navn@eksempel.dk" required></label>
-        <label class="felt-navn">Emne <input class="felt" type="text" name="emne" placeholder="Stokken vibrerer ikke" required></label>
-        <label class="felt-navn">Besked <textarea class="felt" name="besked" required></textarea></label>
+        <label class="felt-navn">E-mail
+            <input class="felt" type="email" name="email"
+                   placeholder="navn@eksempel.dk" required>
+        </label>
+        <label class="felt-navn">Emne
+            <input class="felt" type="text" name="emne"
+                   placeholder="Stokken vibrerer ikke" required>
+        </label>
+        <label class="felt-navn">Besked
+            <textarea class="felt" name="besked" required></textarea>
+        </label>
 
         {% if error %}<p class="lille rød">{{ error }}</p>{% endif %}
         {% if success %}<p class="lille grøn">{{ success }}</p>{% endif %}
@@ -24,10 +31,12 @@
     </form>
 </div>
 
-<!-- Kontaktoplysninger -->
 <div class="card card-wide kontakt">
     <p class="titel">Kontakt os</p>
-    <p class="lille">Har du spørgsmål eller brug for hjælp, kan du kontakte os via e-mail eller telefon.</p>
+    <p class="lille">
+        Har du spørgsmål eller brug for hjælp, kan du kontakte os
+        via e-mail eller telefon.
+    </p>
     <p class="række">E-mail <span>arhu0001@stud.ek.dk</span></p>
     <p class="række">Telefon <span>+45 111111</span></p>
     <p class="række">Svartid <span>Inden for 24 timer</span></p>

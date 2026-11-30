@@ -1,4 +1,3 @@
-/* Griddet: to kolonner */
 .indstillinger {
     grid-column: 1 / -1;
     display: grid;
@@ -7,18 +6,15 @@
     color: white;
 }
 
-/* Luft i kortene */
 .indstillinger .card {
     padding: 16px 20px;
 }
 
-/* Overskrifter i kortene */
 .indstillinger h2 {
     font-size: 17px;
     margin: 0 0 8px;
 }
 
-/* Række: navn til venstre, værdi til højre */
 .række {
     display: flex;
     justify-content: space-between;
@@ -29,7 +25,6 @@
     font-size: 16px;
 }
 
-/* Felterne i rækkerne ligner almindelig tekst */
 .række input,
 .række select {
     border: none;
@@ -39,19 +34,16 @@
     font-family: inherit;
 }
 
-/* Kun talfeltet får en fast bredde */
 .række input {
     width: 60px;
     text-align: right;
 }
 
-/* Grøn tekst til "Til" og "Foldet ind" */
 .række .til-fra,
 .grøn {
     color: #4CAF50;
 }
 
-/* Grå tekst over inputfelterne */
 .felt-navn {
     display: block;
     margin-top: 6px;
@@ -59,7 +51,6 @@
     font-size: 16px;
 }
 
-/* Inputfelter og knapper */
 .felt,
 .indstillinger button {
     background: #2A2A2A;
@@ -72,14 +63,12 @@
     font-family: inherit;
 }
 
-/* Inputfelterne fylder hele bredden */
 .felt {
     display: block;
     width: 100%;
     box-sizing: border-box;
 }
 
-/* Tynd bjælke med knapperne nederst til højre */
 .knapper {
     grid-column: 1 / -1;
     display: flex;
@@ -87,7 +76,6 @@
     gap: 8px;
 }
 
-/* Fejl- og succesbesked over hele bredden */
 .besked {
     grid-column: 1 / -1;
     margin: 0;

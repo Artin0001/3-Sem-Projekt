@@ -1,15 +1,12 @@
-/* Tre lige brede kolonner i listen over SOS-hændelser */
 .maaling {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
 }
 
-/* Højrestiller statussen */
 .hoejre {
     text-align: right;
 }
 
-/* "Vis på kort"-linket */
 .link {
     color: #4DA3FF;
     text-decoration: none;

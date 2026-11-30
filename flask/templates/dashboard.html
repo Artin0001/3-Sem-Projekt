@@ -9,9 +9,10 @@
 
 {% block content %}
 
-<p class="opdateret">Opdateret kl. {{ opdateret }} · opdateres hvert 15. sekund</p>
+<p class="opdateret">
+    Opdateret kl. {{ opdateret }} · opdateres hvert 15. sekund
+</p>
 
-<!-- De fire statuskort -->
 <div class="card">
     <p class="titel">Batteri</p>
     <p class="tal">{{ batteri.procent }} %</p>
@@ -37,50 +38,63 @@
 <div class="card">
     <p class="titel">SOS (7 dage)</p>
     <p class="tal">{{ sos }}</p>
-    <p class="lille {{ 'rød' if sos > 0 }}">{{ "Kræver opmærksomhed" if sos > 0 else "Ingen nødkald" }}</p>
+    {% if sos > 0 %}
+        <p class="lille rød">Kræver opmærksomhed</p>
+    {% else %}
+        <p class="lille">Ingen nødkald</p>
+    {% endif %}
 </div>
 
-<!-- Liste over enhederne -->
 <div class="card card-wide">
     <p class="titel">Enhedsstatus</p>
     {% for enhed in enheder %}
         {% if enhed.online %}
-            <p class="række">{{ enhed.enhed }} <span class="grøn">● Online</span></p>
+            <p class="række">
+                {{ enhed.enhed }} <span class="grøn">● Online</span>
+            </p>
         {% else %}
-            <p class="række">{{ enhed.enhed }} <span class="rød">● Offline</span></p>
+            <p class="række">
+                {{ enhed.enhed }} <span class="rød">● Offline</span>
+            </p>
         {% endif %}
     {% endfor %}
 </div>
 
-<!-- De nyeste SOS og fejl -->
 <div class="card card-wide">
     <p class="titel">Seneste hændelser</p>
     {% for h in haendelser %}
         <p class="række hændelse">
             <span class="lille">{{ h.tidspunkt.strftime("%d/%m %H:%M") }}</span>
-            <span class="{{ 'rød' if h.tekst == 'SOS aktiveret' }}">{{ h.tekst }}</span>
+            <span class="{{ 'rød' if h.tekst == 'SOS aktiveret' }}">
+                {{ h.tekst }}
+            </span>
         </p>
     {% endfor %}
 </div>
 
-<!-- Graf over afstandsmålinger -->
 <div class="card card-full">
     <p class="titel">Afstandsmålinger (HC-SR04)</p>
     <div class="graf">
-        <canvas id="graf" data-tider='{{ graf_tider | tojson }}' data-afstande='{{ graf_afstande | tojson }}'></canvas>
+        <canvas id="graf"
+                data-tider='{{ graf_tider | tojson }}'
+                data-afstande='{{ graf_afstande | tojson }}'></canvas>
     </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
 <script>
     const graf = document.getElementById("graf");
+
     new Chart(graf, {
         type: "line",
         data: {
             labels: JSON.parse(graf.dataset.tider),
             datasets: [{ data: JSON.parse(graf.dataset.afstande) }]
         },
-        options: { maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        options: {
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } }
+        }
     });
 </script>
 

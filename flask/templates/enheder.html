@@ -9,7 +9,6 @@
 
 {% block content %}
 
-<!-- Tre statuskort -->
 <div class="card">
     <p class="titel">Enheder i alt</p>
     <p class="tal">{{ enheder | length }}</p>
@@ -25,26 +24,32 @@
     <p class="tal rød">{{ enheder | length - online }}</p>
 </div>
 
-<!-- Hver enhed med status og hvornår den sidst blev set -->
 <div class="card card-full">
     <p class="titel">Enhedsoversigt</p>
     {% for e in enheder %}
         <p class="række">
             {{ e.enhed }}
-            {% if e.online %}<span class="grøn">● Online</span>{% else %}<span class="rød">● Offline</span>{% endif %}
+            {% if e.online %}
+                <span class="grøn">● Online</span>
+            {% else %}
+                <span class="rød">● Offline</span>
+            {% endif %}
             <span class="lille">{{ e.tidspunkt.strftime("%d/%m %H:%M") }}</span>
         </p>
     {% endfor %}
 </div>
 
-<!-- De 10 nyeste statusændringer -->
 <div class="card card-full">
     <p class="titel">Statusændringer</p>
     {% for h in historik %}
         <p class="række">
             <span class="lille">{{ h.tidspunkt.strftime("%d/%m %H:%M") }}</span>
             {{ h.enhed }}
-            {% if h.online %}<span class="grøn">Online</span>{% else %}<span class="rød">Offline</span>{% endif %}
+            {% if h.online %}
+                <span class="grøn">Online</span>
+            {% else %}
+                <span class="rød">Offline</span>
+            {% endif %}
         </p>
     {% endfor %}
 </div>

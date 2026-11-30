@@ -9,7 +9,6 @@
 
 {% block content %}
 
-<!-- GROUP BY: antal fejl pr. komponent -->
 <div class="card card-wide">
     <p class="titel">Fejl pr. komponent</p>
     {% for k in pr_komponent %}
@@ -17,17 +16,17 @@
     {% endfor %}
 </div>
 
-<!-- HAVING: komponenter med mere end 2 fejl -->
 <div class="card card-wide">
     <p class="titel">Kræver eftersyn</p>
     {% for k in eftersyn %}
-        <p class="række">{{ k.komponent }} <span class="gul">Bør tjekkes</span></p>
+        <p class="række">
+            {{ k.komponent }} <span class="gul">Bør tjekkes</span>
+        </p>
     {% else %}
         <p class="lille">Ingen komponenter har over 2 fejl</p>
     {% endfor %}
 </div>
 
-<!-- Alle fejl, nyeste først. Uløste fejl kan markeres som løst. -->
 <div class="card card-full">
     <p class="titel">Alle fejl</p>
     {% for f in data %}

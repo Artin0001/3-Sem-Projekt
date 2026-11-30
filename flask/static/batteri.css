@@ -1,4 +1,3 @@
-/* Grå bjælke med en farvet del, der viser procenten */
 .bjaelke {
     height: 8px;
     margin-top: 8px;
@@ -11,17 +10,22 @@
     height: 100%;
 }
 
-/* Bjælkens farve følger statussen */
-.fyld-grøn { background-color: #4CAF50; }
-.fyld-gul  { background-color: #E0A33A; }
-.fyld-rød  { background-color: #E57373; }
+.fyld-grøn {
+    background-color: #4CAF50;
+}
 
-/* Grafen er lidt højere end på dashboardet */
+.fyld-gul {
+    background-color: #E0A33A;
+}
+
+.fyld-rød {
+    background-color: #E57373;
+}
+
 .graf {
     height: 150px;
 }
 
-/* Tre lige brede kolonner i listen over målinger */
 .maaling {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;

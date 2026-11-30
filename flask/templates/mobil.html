@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='mobil.css') }}">
     <title>Stok Mobil</title>
@@ -33,22 +34,27 @@
 
     <button id="start-knap">Start talevejledning</button>
 
-    <!-- Stederne fra Python som JSON -->
-    <script id="steder-data" type="application/json">{{ steder | tojson }}</script>
+    <script id="steder-data" type="application/json">
+        {{ steder | tojson }}
+    </script>
 
     <script>
-        const steder = JSON.parse(document.getElementById("steder-data").textContent);
+        const steder = JSON.parse(
+            document.getElementById("steder-data").textContent
+        );
         const sagt = [];
 
-        // Kortet starter ved EK på Nørrebrogade, med stederne sat ind som nåle
         const map = L.map("map").setView([55.690750, 12.554280], 17);
-        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "© OpenStreetMap"
+        }).addTo(map);
+
         for (const sted of steder) {
             L.marker([sted.lat, sted.lon]).addTo(map).bindPopup(sted.navn);
         }
+
         let mig = null;
 
-        // Læser en tekst højt på dansk og viser den på siden
         function sig(tekst) {
             const tale = new SpeechSynthesisUtterance(tekst);
             tale.lang = "da-DK";
@@ -56,23 +62,24 @@
             document.getElementById("besked").textContent = tekst;
         }
 
-        // Kører hver gang telefonen får en ny GPS-position
         function nyPosition(pos) {
             const lat = pos.coords.latitude;
             const lon = pos.coords.longitude;
 
-            // Vis brugeren som en blå prik og centrér kortet
             if (mig === null) {
                 mig = L.circleMarker([lat, lon], { radius: 9 }).addTo(map);
             }
             mig.setLatLng([lat, lon]);
             map.setView([lat, lon]);
 
-            // Find nærmeste sted, og læs op hvis vi er under 25 m fra et sted
             let naermeste = null;
             let kortest = Infinity;
+
             for (const sted of steder) {
-                const meter = Math.hypot((sted.lat - lat) * 111000, (sted.lon - lon) * 63000);
+                const meter = Math.hypot(
+                    (sted.lat - lat) * 111000,
+                    (sted.lon - lon) * 63000
+                );
                 if (meter < kortest) {
                     kortest = meter;
                     naermeste = sted;
@@ -82,15 +89,15 @@
                     sagt.push(sted.navn);
                 }
             }
-            document.getElementById("naermeste").textContent = naermeste.navn + " (" + Math.round(kortest) + " m)";
+
+            document.getElementById("naermeste").textContent =
+                naermeste.navn + " (" + Math.round(kortest) + " m)";
         }
 
-        // Kører hvis GPS'en ikke virker, f.eks. hvis brugeren trykker Bloker
         function gpsFejl() {
             sig("Kan ikke finde din position");
         }
 
-        // Starter det hele, når man trykker på knappen
         document.getElementById("start-knap").onclick = function () {
             sig("Talevejledning startet");
             navigator.geolocation.watchPosition(nyPosition, gpsFejl);
