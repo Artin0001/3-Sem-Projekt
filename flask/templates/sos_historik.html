@@ -9,7 +9,6 @@
 
 {% block content %}
 
-<!-- Fire statuskort -->
 <div class="card">
     <p class="titel">SOS i alt</p>
     <p class="tal">{{ alle_sos | length }}</p>
@@ -36,13 +35,15 @@
     <p class="lille">{{ paaroerende.email }}</p>
 </div>
 
-<!-- Alle SOS-hændelser med link til positionen på Google Maps -->
 <div class="card card-full">
     <p class="titel">Alle SOS-hændelser</p>
     {% for s in alle_sos %}
         <p class="række maaling">
             <span class="lille">{{ s.tidspunkt.strftime("%d/%m %H:%M") }}</span>
-            <a class="link" href="https://maps.google.com/?q={{ s.lat }},{{ s.lon }}" target="_blank">Vis på kort ↗</a>
+            <a class="link" target="_blank"
+               href="https://maps.google.com/?q={{ s.lat }},{{ s.lon }}">
+                Vis på kort ↗
+            </a>
             <span class="hoejre">{{ s.status }}</span>
         </p>
     {% else %}

@@ -1,23 +1,19 @@
-/* Luft inde i kortene */
 .main .card {
     padding: 14px 16px;
 }
 
-/* Kortene tilpasser sig indholdet og står øverst (alle sider der bruger dashboard.css) */
 .main {
     grid-template-rows: auto;
     padding-top: 0;
     align-content: start;
 }
 
-/* Overskrift øverst i kortet */
 .titel {
     margin: 0 0 6px;
     color: #FFFFFF;
     font-size: 13px;
 }
 
-/* Det store tal i statuskortene */
 .tal {
     margin: 0;
     color: #F2F2F2;
@@ -25,14 +21,12 @@
     font-weight: 600;
 }
 
-/* Lille tekst under tallet */
 .lille {
     margin: 4px 0 0;
     color: #8A8A8A;
     font-size: 12px;
 }
 
-/* En linje i listerne */
 .række {
     display: flex;
     justify-content: space-between;
@@ -43,41 +37,42 @@
     border-bottom: 1px solid #2A2A2A;
 }
 
-/* Ingen streg under den sidste linje */
 .række:last-child {
     border-bottom: none;
 }
 
-/* Hændelser: tid og tekst ved siden af hinanden til venstre */
 .hændelse {
     justify-content: flex-start;
     gap: 12px;
 }
 
-/* Statusfarver */
-.grøn { color: #4CAF50; }
-.gul  { color: #E0A33A; }
-.rød  { color: #E57373; }
+.grøn {
+    color: #4CAF50;
+}
 
-/* Grafen fylder resten af kortet */
+.gul {
+    color: #E0A33A;
+}
+
+.rød {
+    color: #E57373;
+}
+
 .graf {
     height: 100px;
 }
 
-/* Kortene tilpasser sig indholdet, og indholdet rykkes op (gælder kun dashboardet) */
 .main {
     grid-template-rows: auto;
     padding-top: 0;
 }
 
-/* De tre store kort har en tynd kant i stedet for fyldt baggrund */
 .card-wide,
 .card-full {
     background-color: transparent;
     border: 1px solid #2A2A2A;
 }
 
-/* Lille tekst over kortene, der viser hvornår siden sidst blev opdateret */
 .opdateret {
     grid-column: 1 / -1;
     margin: 0;

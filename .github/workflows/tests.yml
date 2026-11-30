@@ -1,6 +1,5 @@
 name: Tests
 
-# Hvornår skal testene køre
 on:
   push:
     branches: [main]
@@ -10,16 +9,12 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      # Henter koden fra repoet
       - uses: actions/checkout@v4
 
-      # Installerer Python
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
 
-      # Installerer pakkerne
       - run: pip install -r requirements.txt
 
-      # Kører testene
       - run: pytest flask

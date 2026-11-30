@@ -1,4 +1,3 @@
-/* Tre kolonner, så de tre statuskort fylder hele bredden */
 .main {
     grid-template-columns: repeat(3, 1fr);
 }

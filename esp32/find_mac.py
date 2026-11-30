@@ -1,9 +1,9 @@
 import network
 import binascii
 
-wlan = network.WLAN(network.STA_IF)   # tænd WiFi-chippen
+wlan = network.WLAN(network.STA_IF)
 wlan.active(True)
 
-mac = wlan.config('mac')              # hent nummeret
-print(binascii.hexlify(mac, ':').decode())   # pæn udgave
-print(mac)                            # rå udgave til koden senere
+mac = wlan.config("mac")
+print(binascii.hexlify(mac, ":").decode())
+print(mac)

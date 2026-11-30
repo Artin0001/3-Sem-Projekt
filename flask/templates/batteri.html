@@ -9,11 +9,13 @@
 
 {% block content %}
 
-<!-- Fire statuskort -->
 <div class="card">
     <p class="titel">Batteriniveau</p>
     <p class="tal">{{ seneste.procent }} %</p>
-    <div class="bjaelke"><div class="fyld fyld-{{ farve }}" data-procent="{{ seneste.procent }}"></div></div>
+    <div class="bjaelke">
+        <div class="fyld fyld-{{ farve }}"
+             data-procent="{{ seneste.procent }}"></div>
+    </div>
 </div>
 
 <div class="card">
@@ -33,15 +35,15 @@
     <p class="lille">{{ seneste.tidspunkt.strftime("%d/%m") }}</p>
 </div>
 
-<!-- Graf over de sidste 24 timer med en stiplet linje ved 20 % -->
 <div class="card card-full">
     <p class="titel">Batteriniveau, sidste 24 timer</p>
     <div class="graf">
-        <canvas id="graf" data-tider='{{ graf_tider | tojson }}' data-procent='{{ graf_procent | tojson }}'></canvas>
+        <canvas id="graf"
+                data-tider='{{ graf_tider | tojson }}'
+                data-procent='{{ graf_procent | tojson }}'></canvas>
     </div>
 </div>
 
-<!-- De 5 nyeste målinger -->
 <div class="card card-wide">
     <p class="titel">Seneste målinger</p>
     {% for m in seneste_maalinger %}
@@ -53,29 +55,38 @@
     {% endfor %}
 </div>
 
-<!-- Advarselsgrænser -->
 <div class="card card-wide">
     <p class="titel">Advarselsgrænser</p>
-    <p class="række"><span><span class="gul">●</span> Lavt batteri</span> <span>under 20 %</span></p>
-    <p class="række"><span><span class="rød">●</span> Kritisk</span> <span>under 10 %</span></p>
+    <p class="række">
+        <span><span class="gul">●</span> Lavt batteri</span>
+        <span>under 20 %</span>
+    </p>
+    <p class="række">
+        <span><span class="rød">●</span> Kritisk</span>
+        <span>under 10 %</span>
+    </p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
 <script>
-    // Sætter bjælkens bredde ud fra batteriprocenten
     const fyld = document.querySelector(".fyld");
     fyld.style.width = fyld.dataset.procent + "%";
 
-    // Grafen
     const graf = document.getElementById("graf");
     const procent = JSON.parse(graf.dataset.procent);
+
     new Chart(graf, {
         type: "line",
         data: {
             labels: JSON.parse(graf.dataset.tider),
             datasets: [
                 { data: procent },
-                { data: procent.map(() => 20), borderColor: "#E0A33A", borderDash: [5, 5], pointRadius: 0 }
+                {
+                    data: procent.map(() => 20),
+                    borderColor: "#E0A33A",
+                    borderDash: [5, 5],
+                    pointRadius: 0
+                }
             ]
         },
         options: {

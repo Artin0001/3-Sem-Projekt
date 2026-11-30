@@ -9,7 +9,6 @@
 
 {% block content %}
 
-<!-- Fire statuskort -->
 <div class="card">
     <p class="titel">HC-SR04</p>
     <p class="tal">{{ hc.afstand_cm }} cm</p>
@@ -38,7 +37,6 @@
     <p class="lille">Under {{ advarselsafstand }} cm</p>
 </div>
 
-<!-- De 10 nyeste målinger fra begge sensorer -->
 <div class="card card-full">
     <p class="titel">Seneste målinger</p>
     {% for m in maalinger %}

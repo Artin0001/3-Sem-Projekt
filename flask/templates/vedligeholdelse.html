@@ -9,28 +9,34 @@
 
 {% block content %}
 
-<!-- Testknapper. Den knap, man trykker på, sender sin "value" som kommando. -->
 <div class="card card-wide">
     <p class="titel">Test stokken</p>
     <form method="POST" action="/kommando" class="knap-gitter">
-        <button class="knap" name="kommando" value="Test vibration">Test vibration</button>
-        <button class="knap" name="kommando" value="Test buzzer">Test buzzer</button>
-        <button class="knap" name="kommando" value="Fold støttefod ud">Fold støttefod ud</button>
-        <button class="knap" name="kommando" value="Fold støttefod ind">Fold støttefod ind</button>
+        <button class="knap" name="kommando" value="Test vibration">
+            Test vibration
+        </button>
+        <button class="knap" name="kommando" value="Test buzzer">
+            Test buzzer
+        </button>
+        <button class="knap" name="kommando" value="Fold støttefod ud">
+            Fold støttefod ud
+        </button>
+        <button class="knap" name="kommando" value="Fold støttefod ind">
+            Fold støttefod ind
+        </button>
     </form>
     <p class="lille">Sendes til stokken via MQTT</p>
 </div>
 
-<!-- Ny note fra teknikeren -->
 <div class="card card-wide">
     <p class="titel">Tilføj vedligeholdelse</p>
     <form method="POST" action="/vedligeholdelse">
-        <input class="felt" type="text" name="beskrivelse" placeholder="Skiftet batteri på ESP32 #4">
+        <input class="felt" type="text" name="beskrivelse"
+               placeholder="Skiftet batteri på ESP32 #4">
         <button class="knap">Gem</button>
     </form>
 </div>
 
-<!-- Log over noter og sendte kommandoer -->
 <div class="card card-full">
     <p class="titel">Vedligeholdelseslog</p>
     {% for l in log %}
